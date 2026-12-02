@@ -1,13 +1,15 @@
 import { Archivo, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import { contact, footerColumns, legalLinks, posts } from "./content";
-import { Hero, Statement } from "./_components/hero";
+import { Opening } from "./_components/hero";
 import { Loader } from "./_components/loader";
 import { Nav } from "./_components/nav";
 import { FadeUp, SplitReveal } from "./_components/reveal";
 import { Cta } from "./_components/cta";
 import { Closing, HowItRuns, Programs, Tools } from "./_components/sections";
+import { Marquee, Shutters } from "./_components/transitions";
 import { SmoothScroll } from "./_components/smooth-scroll";
+import { Pointer } from "./_components/pointer";
 
 // The site grotesque carries everything; this italic serif is the accent voice.
 const serif = Instrument_Serif({
@@ -26,7 +28,8 @@ const archivo = Archivo({
 
 function Posts() {
   return (
-    <section className="bg-paper px-5 py-24 text-navy sm:px-10 lg:py-36">
+    <section className="relative z-10 bg-paper px-5 py-24 text-navy sm:px-10 lg:py-36">
+      <Shutters tone="bg-paper" />
       <div className="flex flex-wrap items-end justify-between gap-6">
         <SplitReveal
           as="h2"
@@ -93,7 +96,7 @@ function Posts() {
 
 function Footer() {
   return (
-    <footer className="bg-navy px-5 pb-8 text-white sm:px-10">
+    <footer className="bg-navy px-5 pb-8 text-white sm:px-10 lg:sticky lg:bottom-0">
       <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <p className="text-[22px] leading-7 font-medium tracking-[-0.02em]">
@@ -168,12 +171,14 @@ export default function HomeTwo() {
         <style>{`.h2-loader{display:none}`}</style>
       </noscript>
       <SmoothScroll />
+      <Pointer />
       <Loader />
       <Nav />
-      <main>
-        <Hero />
-        <Statement />
+      {/* Above the footer, which waits underneath and is uncovered at the end. */}
+      <main className="relative z-10">
+        <Opening />
         <Programs />
+        <Marquee />
         <HowItRuns />
         <Tools />
         <Posts />

@@ -117,6 +117,7 @@ export function Nav() {
           <div className="flex items-center gap-1.5">
             <Link
               href="/contact"
+              data-magnet
               className="flex h-11 items-center rounded-full bg-navy px-5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-ember hover:text-navy"
             >
               Contact

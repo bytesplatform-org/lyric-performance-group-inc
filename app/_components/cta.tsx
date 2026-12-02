@@ -43,6 +43,7 @@ export function Cta({
   return (
     <Link
       href={href}
+      data-magnet
       className={`group/cta flex h-12 w-fit items-center gap-3 rounded-full px-6 text-base font-semibold whitespace-nowrap transition-colors duration-200 ${tones[tone]} ${className}`}
     >
       {children}

@@ -99,10 +99,10 @@ function HeroVideos() {
 /**
  * Hero: the Frontline 360 wordmark across black-and-white plant footage, with
  * the tagline in the page's italic serif and the three pillars of Frontline
- * Leader in a row beneath. On the way out the photo pushes in and the
- * wordmark lifts away.
+ * Leader in a row beneath. It holds still while the statement slides over it:
+ * the footage pushes in and the wordmark swells past the viewer and fades.
  */
-export function Hero() {
+function Hero() {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -148,32 +148,68 @@ export function Hero() {
           );
         });
 
+        // The hero stays put while the statement slides over it, so the
+        // scroll distance is measured on the wrapper, which does move.
         const out = gsap
           .timeline({
             scrollTrigger: {
-              trigger: section,
+              trigger: section.parentElement,
               start: "top top",
-              end: "bottom top",
+              end: () => `+=${section.offsetHeight}`,
               scrub: true,
+              invalidateOnRefresh: true,
             },
           })
           .to(
             section.querySelector("[data-photo-wrap]"),
-            { scale: 1.18, yPercent: 8, ease: "none" },
+            { scale: 1.3, ease: "none", duration: 1 },
             0,
           )
           .to(
             section.querySelector("[data-stage]"),
-            { yPercent: -28, autoAlpha: 0, ease: "none" },
+            { scale: 1.45, autoAlpha: 0, ease: "power1.in", duration: 0.7 },
             0,
           )
           .to(
             section.querySelector("[data-foot]"),
-            { yPercent: -60, autoAlpha: 0, ease: "none" },
+            { yPercent: -60, autoAlpha: 0, ease: "none", duration: 0.4 },
+            0,
+          )
+          .to(
+            section.querySelector("[data-dim]"),
+            { autoAlpha: 1, ease: "none", duration: 1 },
             0,
           );
 
+        // The footage and the wordmark drift against each other with the mouse.
+        const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        const drift = fine
+          ? (
+              [
+                ["[data-photo]", -28],
+                ["[data-stage]", 18],
+              ] as const
+            ).map(([sel, amount]) => {
+              const el = section.querySelector(sel);
+              return {
+                amount,
+                x: gsap.quickTo(el, "x", { duration: 1.4, ease: "power3.out" }),
+                y: gsap.quickTo(el, "y", { duration: 1.4, ease: "power3.out" }),
+              };
+            })
+          : [];
+        const onMove = (e: PointerEvent) => {
+          const nx = e.clientX / window.innerWidth - 0.5;
+          const ny = e.clientY / window.innerHeight - 0.5;
+          drift.forEach((d) => {
+            d.x(nx * d.amount);
+            d.y(ny * d.amount);
+          });
+        };
+        if (fine) section.addEventListener("pointermove", onMove);
+
         return () => {
+          section.removeEventListener("pointermove", onMove);
           off();
           out.kill();
           split?.revert();
@@ -186,10 +222,10 @@ export function Hero() {
   return (
     <section
       ref={root}
-      className="relative isolate flex h-svh min-h-[640px] flex-col overflow-hidden bg-abyss text-white"
+      className="sticky top-0 isolate flex h-svh min-h-[640px] flex-col overflow-hidden bg-abyss text-white"
     >
       <div data-photo-wrap className="absolute inset-0 -z-20">
-        <div data-photo className="absolute inset-0 opacity-60 grayscale">
+        <div data-photo className="absolute -inset-[4%] opacity-60 grayscale">
           <Image
             src="/images/hero.jpg"
             alt=""
@@ -254,12 +290,19 @@ export function Hero() {
       </div>
 
       <div
+        data-dim
+        aria-hidden="true"
+        className="pointer-events-none invisible absolute inset-0 z-10 bg-abyss/70 opacity-0"
+      />
+
+      <div
         data-foot
         className="flex flex-wrap items-center justify-between gap-4 px-5 pb-8 sm:px-10"
       >
         <div data-fade className="flex flex-wrap items-center gap-x-7 gap-y-4">
           <Link
             href="/contact"
+            data-magnet
             className="group flex h-13 items-center gap-3 rounded-full bg-ember px-7 text-base font-semibold text-navy transition-colors duration-200 hover:bg-white"
           >
             Talk to us
@@ -307,7 +350,16 @@ export function Hero() {
  * back slightly. Scrolling up plays it all in reverse. Without motion it is a
  * plain section.
  */
-export function Statement() {
+export function Opening() {
+  return (
+    <div>
+      <Hero />
+      <Statement />
+    </div>
+  );
+}
+
+function Statement() {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -326,29 +378,28 @@ export function Statement() {
           scrub: 0.6,
         });
 
-        // Lines are re-split on resize and font load, so the reveal is built
-        // inside onSplit.
+        // Reading highlight: the sentence sits dimmed and each word lights up
+        // in turn as it scrolls past, as if read aloud.
         const split = SplitText.create(lead, {
-          type: "lines",
-          mask: "lines",
+          type: "words",
           autoSplit: true,
-          onSplit: (self) => {
-            gsap.set(self.masks, {
-              paddingBottom: "0.18em",
-              marginBottom: "-0.18em",
-            });
-            return gsap.from(self.lines, {
-              yPercent: 125,
-              ease: "power2.out",
-              stagger: 0.25,
-              scrollTrigger: scrubbed("top 85%", "top 40%"),
-            });
-          },
+          onSplit: (self) =>
+            gsap.fromTo(
+              self.words,
+              { opacity: 0.12, filter: "blur(3px)" },
+              {
+                opacity: 1,
+                filter: "blur(0px)",
+                ease: "none",
+                stagger: 0.1,
+                scrollTrigger: scrubbed("top 80%", "top 20%"),
+              },
+            ),
         });
 
         const rest = gsap
           .timeline({
-            scrollTrigger: scrubbed("top 62%", "top 8%"),
+            scrollTrigger: scrubbed("top 40%", "top 0%"),
             defaults: { ease: "power2.out" },
           })
           .from("[data-phrase-text]", { yPercent: 125, duration: 1 }, 0)
@@ -392,7 +443,7 @@ export function Statement() {
   return (
     <section
       ref={root}
-      className="bg-abyss px-5 py-24 text-white sm:px-10 lg:py-40"
+      className="relative z-10 rounded-t-[32px] bg-abyss px-5 py-24 text-white sm:px-10 lg:rounded-t-[56px] lg:py-40"
     >
       <div data-body className="mx-auto w-full max-w-[1080px] origin-top">
         <p className="text-[28px] leading-[1.18] font-medium tracking-[-0.03em] sm:text-[44px] lg:text-[3.6vw]">
