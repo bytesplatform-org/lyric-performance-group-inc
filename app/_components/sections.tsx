@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { contact, leader, ncoTools, programs } from "../../content";
+import { contact, leader, ncoTools, programs } from "../content";
 import { gsap, useGSAP, MQ } from "./gsap";
 
 const pad = "px-5 sm:px-10";
@@ -203,7 +203,7 @@ export function Programs() {
               <div className="relative aspect-[4/3] overflow-hidden lg:aspect-auto">
                 <Image
                   data-img
-                  src={`/images/home-2/${program.photo}`}
+                  src={`/images/programs/${program.photo}`}
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 50vw, 100vw"

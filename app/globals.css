@@ -1,27 +1,13 @@
 @import "tailwindcss";
 
 /*
-  One warm neutral ramp in two halves (paper for light sections, coal for the
-  dark panels) and one accent. Ember is the only colour on the page.
-  The home-2 page uses navy (from the logo) and mist instead of the ramp.
+  Paper and mist for the light sections, navy and abyss for the dark ones,
+  and one accent: ember.
 */
 @theme inline {
   --color-paper: #f7f4ee;
-  --color-card: #fdfbf7;
-  --color-raised: #efe9df;
-  --color-ink: #1f1b16;
-  --color-ink-2: #5e554a;
-  --color-ink-3: #7b7266;
-
-  --color-coal: #161513;
-  --color-coal-card: #1c1a18;
-  --color-coal-raised: #262421;
-  --color-bone: #efe9de;
-  --color-bone-2: #aaa398;
-  --color-bone-3: #8a847a;
 
   --color-ember: #f0782a;
-  --color-ember-deep: #a84a0c;
 
   --color-navy: #12213a;
   --color-navy-2: #536079;
@@ -46,7 +32,7 @@ html {
 
 body {
   background: var(--color-paper);
-  color: var(--color-ink);
+  color: var(--color-navy);
 }
 
 :focus-visible {
@@ -54,15 +40,6 @@ body {
   outline-offset: 2px;
 }
 
-/* The mobile menu is a plain <details>, so it needs no script. */
-summary {
-  list-style: none;
-}
-summary::-webkit-details-marker {
-  display: none;
-}
-
-/* ---- home-2 ----------------------------------------------------------- */
 
 /* The one accent voice: an italic serif word inside the grotesque headlines. */
 .h2-serif {
@@ -72,7 +49,7 @@ summary::-webkit-details-marker {
   letter-spacing: -0.01em;
 }
 
-/* Lenis drives scrolling on this page, so native smooth scroll must stay off. */
+/* Lenis drives scrolling, so native smooth scroll must stay off. */
 html.lenis {
   scroll-behavior: auto !important;
 }

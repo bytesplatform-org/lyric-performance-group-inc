@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { navLinks } from "../../content";
+import { navLinks } from "../content";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "./gsap";
 import { onIntro } from "./intro";
 
