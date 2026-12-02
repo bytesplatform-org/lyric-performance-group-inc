@@ -4,30 +4,12 @@ import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { contact, leader, ncoTools, programs } from "../content";
+import { Arrow, Cta } from "./cta";
 import { gsap, useGSAP, MQ } from "./gsap";
 
 const pad = "px-5 sm:px-10";
 const h2 =
   "text-[40px] leading-[1.02] font-medium tracking-[-0.04em] sm:text-[60px] lg:text-[5vw]";
-
-function Arrow({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width="14"
-      height="14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M4.5 11.5l7-7M5.5 4.5h6v6" />
-    </svg>
-  );
-}
 
 /* -------------------------------------------------------------------------- */
 /* Programs: a deck. Each card sticks, and the next one slides over it.        */
@@ -88,6 +70,14 @@ export function Programs() {
           ease: "power2.out",
           stagger: 0.25,
           scrollTrigger: { trigger: "[data-head]", start: "top 92%", end: "top 45%", scrub: 0.6 },
+        });
+        gsap.from("[data-after] > *", {
+          y: 30,
+          autoAlpha: 0,
+          duration: 1,
+          ease: "power2.out",
+          stagger: 0.2,
+          scrollTrigger: { trigger: "[data-after]", start: "top 96%", end: "top 66%", scrub: 0.6 },
         });
         gsap.utils.toArray<HTMLElement>("[data-card]").forEach((card) => {
           gsap.fromTo(
@@ -214,6 +204,33 @@ export function Programs() {
           </article>
         ))}
       </div>
+
+      <div
+        data-after
+        className="mt-12 flex flex-col gap-8 rounded-[32px] bg-white p-7 sm:p-10 lg:mt-20 lg:flex-row lg:items-center lg:justify-between lg:p-12"
+      >
+        <div>
+          <h3 className="text-[32px] leading-[1.05] font-medium tracking-[-0.03em] sm:text-[44px] lg:text-[3.2vw]">
+            Not sure which one{" "}
+            <span className="h2-serif text-[1.08em] text-[#d9590f]">fits</span>?
+          </h3>
+          <p className="mt-4 max-w-[34rem] text-lg leading-7 text-navy-2">
+            Tell us who you want to develop and what the plant is working on.
+            We will point you to the program that matches.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          <Cta href="/contact" tone="navy">
+            Ask which program fits
+          </Cta>
+          <a
+            href={contact.phoneHref}
+            className="border-b border-navy/40 pb-0.5 text-base font-medium tabular-nums transition-colors duration-200 hover:border-[#d9590f] hover:text-[#d9590f]"
+          >
+            Call {contact.phone}
+          </a>
+        </div>
+      </div>
     </section>
   );
 }
@@ -242,6 +259,14 @@ export function HowItRuns() {
           .from("[data-session]", { y: 50, autoAlpha: 0, rotation: -4, duration: 1, stagger: 0.22 }, 0.1)
           .from("[data-field]", { autoAlpha: 0, scale: 0.8, duration: 0.6, stagger: 0.22 }, 0.4)
           .from("[data-follow]", { autoAlpha: 0, x: -24, duration: 0.8, stagger: 0.15 }, 0.9);
+        gsap.from("[data-how-cta] > *", {
+          y: 30,
+          autoAlpha: 0,
+          duration: 1,
+          ease: "power2.out",
+          stagger: 0.2,
+          scrollTrigger: { trigger: "[data-how-cta]", start: "top 96%", end: "top 66%", scrub: 0.6 },
+        });
         gsap.from("[data-how-head] > *", {
           y: 40,
           autoAlpha: 0,
@@ -337,6 +362,23 @@ export function HowItRuns() {
           </li>
         </ol>
       </div>
+
+      <div
+        data-how-cta
+        className="mt-14 flex flex-col gap-6 border-t border-navy/15 pt-8 lg:mt-20 lg:flex-row lg:items-center lg:justify-between"
+      >
+        <p className="max-w-[34rem] text-[22px] leading-8 font-medium tracking-[-0.02em]">
+          Three weeks of sessions on site, scheduled around your shifts.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Cta href="/contact" tone="navy">
+            Plan a cohort
+          </Cta>
+          <Cta href={leader.href} tone="outlineDark">
+            See Frontline Leader
+          </Cta>
+        </div>
+      </div>
     </section>
   );
 }
@@ -368,6 +410,14 @@ export function Tools() {
           ease: "power2.out",
           stagger: 0.25,
           scrollTrigger: { trigger: "[data-tools-head]", start: "top 92%", end: "top 45%", scrub: 0.6 },
+        });
+        gsap.from("[data-tools-cta] > *", {
+          y: 30,
+          autoAlpha: 0,
+          duration: 1,
+          ease: "power2.out",
+          stagger: 0.2,
+          scrollTrigger: { trigger: "[data-tools-cta]", start: "top 96%", end: "top 66%", scrub: 0.6 },
         });
         gsap.fromTo(
           "[data-banner-img]",
@@ -490,6 +540,24 @@ export function Tools() {
           </li>
         ))}
       </ol>
+
+      <div
+        data-tools-cta
+        className="mt-12 flex flex-col gap-6 lg:mt-16 lg:flex-row lg:items-center lg:justify-between"
+      >
+        <p className="max-w-[34rem] text-[22px] leading-8 font-medium tracking-[-0.02em]">
+          Supervisors practise all four in Frontline Leader, then use them on
+          their own shift.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Cta href="/contact" tone="ember">
+            Bring them to your plant
+          </Cta>
+          <Cta href="/frontline-360" tone="outlineLight">
+            What is Frontline 360?
+          </Cta>
+        </div>
+      </div>
     </section>
   );
 }
@@ -544,13 +612,21 @@ export function Closing() {
           Bring frontline leadership to{" "}
           <span className="h2-serif text-[1.08em]">your team</span>
         </h2>
-        <Link
-          href="/contact"
-          className="group mt-10 flex h-16 items-center gap-3 rounded-full bg-navy px-9 text-xl font-semibold text-white transition-colors duration-200 hover:bg-white hover:text-navy"
-        >
-          Talk to us
-          <Arrow className="transition-transform duration-300 ease-out group-hover:rotate-45" />
-        </Link>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <Link
+            href="/contact"
+            className="group flex h-16 items-center gap-3 rounded-full bg-navy px-9 text-xl font-semibold text-white transition-colors duration-200 hover:bg-white hover:text-navy"
+          >
+            Talk to us
+            <Arrow className="transition-transform duration-300 ease-out group-hover:rotate-45" />
+          </Link>
+          <Link
+            href="#programs"
+            className="flex h-16 items-center rounded-full border border-navy/40 px-9 text-xl font-semibold transition-colors duration-200 hover:bg-navy hover:text-white"
+          >
+            See the programs
+          </Link>
+        </div>
         <p className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 text-lg">
           <a
             href={contact.phoneHref}

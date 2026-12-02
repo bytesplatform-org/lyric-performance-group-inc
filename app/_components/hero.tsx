@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { facts, leader } from "../content";
+import { Cta } from "./cta";
 import { gsap, SplitText, useGSAP, MQ } from "./gsap";
 import { onIntro } from "./intro";
 
@@ -272,7 +273,8 @@ export function Statement() {
             "[data-pill]",
             { autoAlpha: 0, y: 24, duration: 0.6, stagger: 0.2 },
             1.7,
-          );
+          )
+          .from("[data-cta]", { autoAlpha: 0, y: 24, duration: 0.6 }, 2.5);
 
         // Leaving: the block eases back and dims as the next section arrives.
         const leave = gsap.to("[data-body]", {
@@ -355,6 +357,14 @@ export function Statement() {
             </li>
           ))}
         </ul>
+        <div data-cta className="mt-10 flex flex-wrap gap-3">
+          <Cta href="/frontline-360" tone="ember">
+            How Frontline 360 works
+          </Cta>
+          <Cta href="/contact" tone="outlineLight">
+            Talk to us
+          </Cta>
+        </div>
       </div>
     </section>
   );

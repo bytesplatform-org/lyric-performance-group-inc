@@ -1,10 +1,11 @@
 import { Archivo, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
-import { footerColumns, legalLinks, posts } from "./content";
+import { contact, footerColumns, legalLinks, posts } from "./content";
 import { Hero, Statement } from "./_components/hero";
 import { Loader } from "./_components/loader";
 import { Nav } from "./_components/nav";
 import { FadeUp, SplitReveal } from "./_components/reveal";
+import { Cta } from "./_components/cta";
 import { Closing, HowItRuns, Programs, Tools } from "./_components/sections";
 import { SmoothScroll } from "./_components/smooth-scroll";
 
@@ -73,6 +74,19 @@ function Posts() {
           </li>
         ))}
       </FadeUp>
+      <FadeUp className="mt-12 flex flex-col gap-6 lg:mt-16 lg:flex-row lg:items-center lg:justify-between">
+        <p className="max-w-[34rem] text-[22px] leading-8 font-medium tracking-[-0.02em]">
+          Seeing the same gap on your floor?
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Cta href="/contact" tone="navy">
+            Talk it through with us
+          </Cta>
+          <Cta href="/blog" tone="outlineDark">
+            Read the blog
+          </Cta>
+        </div>
+      </FadeUp>
     </section>
   );
 }
@@ -81,12 +95,25 @@ function Footer() {
   return (
     <footer className="bg-navy px-5 pb-8 text-white sm:px-10">
       <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
-        <p className="text-[22px] leading-7 font-medium tracking-[-0.02em] lg:col-span-6">
-          Lyric Performance Group
-          <span className="h2-serif mt-1 block text-white/60">
-            Leadership at the point of execution™
-          </span>
-        </p>
+        <div className="lg:col-span-6">
+          <p className="text-[22px] leading-7 font-medium tracking-[-0.02em]">
+            Lyric Performance Group
+            <span className="h2-serif mt-1 block text-white/60">
+              Leadership at the point of execution™
+            </span>
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Cta href="/contact" tone="ember">
+              Talk to us
+            </Cta>
+            <a
+              href={contact.phoneHref}
+              className="border-b border-white/40 pb-0.5 text-base font-medium tabular-nums transition-colors duration-200 hover:border-ember hover:text-ember"
+            >
+              {contact.phone}
+            </a>
+          </div>
+        </div>
         {footerColumns.map((column) => (
           <div key={column.title} className="lg:col-span-3">
             <p className="text-sm text-white/55">{column.title}</p>
