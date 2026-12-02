@@ -1,0 +1,571 @@
+"use client";
+
+import { useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { contact, leader, ncoTools, programs } from "../../content";
+import { gsap, useGSAP, MQ } from "./gsap";
+
+const pad = "px-5 sm:px-10";
+const h2 =
+  "text-[40px] leading-[1.02] font-medium tracking-[-0.04em] sm:text-[60px] lg:text-[5vw]";
+
+function Arrow({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M4.5 11.5l7-7M5.5 4.5h6v6" />
+    </svg>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Programs: a deck. Each card sticks, and the next one slides over it.        */
+/* -------------------------------------------------------------------------- */
+
+// Stock photos are from Unsplash (free licence) and stand in for client photos.
+const deck = [
+  {
+    ...leader,
+    photo: "leader.jpg",
+    position: "object-center",
+    tone: "bg-navy text-white",
+    soft: "text-white/70",
+    line: "border-white/20",
+    button: "bg-white text-navy group-hover:bg-ember",
+  },
+  {
+    ...programs[0],
+    photo: "manager.jpg",
+    position: "object-center",
+    tone: "bg-[#e7e0d3] text-navy",
+    soft: "text-navy-2",
+    line: "border-navy/20",
+    button: "bg-navy text-white group-hover:bg-ember group-hover:text-navy",
+  },
+  {
+    ...programs[1],
+    photo: "safety.jpg",
+    position: "object-[center_30%]",
+    tone: "bg-ember text-navy",
+    soft: "text-navy/80",
+    line: "border-navy/25",
+    button: "bg-navy text-white group-hover:bg-white group-hover:text-navy",
+  },
+  {
+    ...programs[2],
+    photo: "performance.jpg",
+    position: "object-[62%_center]",
+    tone: "bg-abyss text-white",
+    soft: "text-white/70",
+    line: "border-white/20",
+    button: "bg-white text-navy group-hover:bg-ember",
+  },
+];
+
+export function Programs() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MQ.motion, () => {
+        gsap.from("[data-head] > *", {
+          y: 40,
+          autoAlpha: 0,
+          duration: 1,
+          ease: "power2.out",
+          stagger: 0.25,
+          scrollTrigger: { trigger: "[data-head]", start: "top 92%", end: "top 45%", scrub: 0.6 },
+        });
+        gsap.utils.toArray<HTMLElement>("[data-card]").forEach((card) => {
+          gsap.fromTo(
+            card.querySelector("[data-img]"),
+            { scale: 1.3 },
+            {
+              scale: 1,
+              ease: "none",
+              scrollTrigger: { trigger: card, start: "top bottom", end: "top 15%", scrub: true },
+            },
+          );
+        });
+      });
+
+      // The cards underneath shrink back a step each time one lands on top.
+      mm.add(MQ.desktopMotion, () => {
+        const cards = gsap.utils.toArray<HTMLElement>("[data-card]");
+        const last = cards[cards.length - 1];
+        cards.forEach((card, index) => {
+          const next = cards[index + 1];
+          if (!next) return;
+          gsap.to(card.querySelector("[data-face]"), {
+            scale: 1 - (cards.length - 1 - index) * 0.035,
+            ease: "none",
+            scrollTrigger: {
+              trigger: next,
+              start: "top bottom",
+              endTrigger: last,
+              end: "top 120px",
+              scrub: true,
+            },
+          });
+        });
+      });
+    },
+    { scope: root },
+  );
+
+  return (
+    <section
+      ref={root}
+      id="programs"
+      className={`scroll-mt-10 bg-paper pt-24 pb-24 text-navy lg:pt-36 lg:pb-40 ${pad}`}
+    >
+      <div data-head className="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <h2 className={`${h2} lg:col-span-8`}>
+          Four programs,
+          <br />
+          <span className="h2-serif text-[1.08em] text-[#d9590f]">
+            one system
+          </span>
+        </h2>
+        <p className="max-w-[26rem] text-lg leading-7 text-navy-2 lg:col-span-4">
+          Every program runs as three-hour sessions about a week apart, with a
+          field assignment on the participant’s own shift in between.
+        </p>
+      </div>
+
+      <div className="mt-12 space-y-5 lg:mt-20 lg:space-y-8">
+        {deck.map((program, index) => (
+          <article
+            key={program.name}
+            data-card
+            className="lg:sticky"
+            style={{ top: `${88 + index * 18}px` }}
+          >
+            <div
+              data-face
+              className={`group relative grid origin-top overflow-hidden rounded-[32px] lg:h-[min(74vh,680px)] lg:grid-cols-2 ${program.tone}`}
+            >
+              <div className="flex flex-col p-7 sm:p-10 lg:p-12">
+                <div className="flex items-center justify-between">
+                  <p className="h2-serif text-[28px] leading-none">
+                    ({program.number})
+                  </p>
+                  <p className={`text-sm ${program.soft}`}>{program.format}</p>
+                </div>
+                <h3 className="mt-10 text-[40px] leading-[1] font-medium tracking-[-0.04em] sm:text-[56px] lg:mt-auto lg:text-[4.4vw]">
+                  <Link
+                    href={program.href}
+                    className="after:absolute after:inset-0 after:rounded-[32px]"
+                  >
+                    {program.name}
+                  </Link>
+                </h3>
+                <p className={`mt-5 max-w-[30rem] text-lg leading-7 ${program.soft}`}>
+                  {program.summary}
+                </p>
+                <dl
+                  className={`mt-8 grid gap-x-8 gap-y-4 border-t pt-5 sm:grid-cols-2 ${program.line}`}
+                >
+                  <div>
+                    <dt className={`text-sm ${program.soft}`}>For</dt>
+                    <dd className="mt-1 text-base leading-6 font-medium">
+                      {program.audience}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className={`text-sm ${program.soft}`}>Leaves with</dt>
+                    <dd className="mt-1 text-base leading-6 font-medium">
+                      {program.leavesWith}
+                    </dd>
+                  </div>
+                </dl>
+                <p
+                  aria-hidden="true"
+                  className={`mt-8 flex h-12 w-fit items-center gap-3 rounded-full px-6 text-base font-semibold transition-colors duration-200 ${program.button}`}
+                >
+                  Explore the program
+                  <Arrow className="transition-transform duration-300 ease-out group-hover:rotate-45" />
+                </p>
+              </div>
+              <div className="relative aspect-[4/3] overflow-hidden lg:aspect-auto">
+                <Image
+                  data-img
+                  src={`/images/home-2/${program.photo}`}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className={`object-cover ${program.position}`}
+                />
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* How it runs: Frontline Leader laid out on a calendar, start to follow-up.   */
+/* -------------------------------------------------------------------------- */
+
+const sessions = leader.pillars.map((pillar, index) => ({
+  week: `Week ${index + 1}`,
+  name: pillar,
+}));
+
+export function HowItRuns() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MQ.motion, () => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: "[data-rail]", start: "top 88%", end: "top 28%", scrub: 0.6 },
+          defaults: { ease: "power2.out" },
+        });
+        tl.from("[data-line]", { scaleX: 0, scaleY: 0, duration: 1.6, ease: "power2.inOut" }, 0)
+          .from("[data-session]", { y: 50, autoAlpha: 0, rotation: -4, duration: 1, stagger: 0.22 }, 0.1)
+          .from("[data-field]", { autoAlpha: 0, scale: 0.8, duration: 0.6, stagger: 0.22 }, 0.4)
+          .from("[data-follow]", { autoAlpha: 0, x: -24, duration: 0.8, stagger: 0.15 }, 0.9);
+        gsap.from("[data-how-head] > *", {
+          y: 40,
+          autoAlpha: 0,
+          duration: 1,
+          ease: "power2.out",
+          stagger: 0.25,
+          scrollTrigger: { trigger: "[data-how-head]", start: "top 92%", end: "top 45%", scrub: 0.6 },
+        });
+      });
+    },
+    { scope: root },
+  );
+
+  return (
+    <section ref={root} className={`bg-white py-24 text-navy lg:py-36 ${pad}`}>
+      <div data-how-head className="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <h2 className={`${h2} lg:col-span-8`}>
+          Taught in the room,
+          <br />
+          <span className="h2-serif text-[1.08em] text-[#d9590f]">
+            used on the shift
+          </span>
+        </h2>
+        <p className="max-w-[26rem] text-lg leading-7 text-navy-2 lg:col-span-4">
+          Here is Frontline Leader on a calendar: three sessions a week apart,
+          field work in between, and follow-ups after the plan is in motion.
+        </p>
+      </div>
+
+      <div data-rail className="relative mt-14 lg:mt-24">
+        {/* The calendar line: across on desktop, down the side on mobile. */}
+        <span
+          data-line
+          aria-hidden="true"
+          className="absolute top-0 left-[19px] block h-full w-px origin-top bg-navy/20 lg:top-[27px] lg:left-0 lg:h-px lg:w-full lg:origin-left"
+        />
+        <ol className="relative grid gap-8 lg:grid-cols-[repeat(3,minmax(0,1fr))_0.9fr] lg:gap-6">
+          {sessions.map((session, index) => (
+            <li key={session.name} className="relative pl-14 lg:pl-0">
+              <div className="flex items-center gap-3 lg:h-14">
+                <span className="absolute left-0 flex size-10 items-center justify-center rounded-full bg-navy text-sm font-semibold text-white lg:static lg:size-14 lg:text-base">
+                  {index + 1}
+                </span>
+                <span className="rounded-full bg-white px-1 text-sm font-medium text-navy-2 lg:px-3">
+                  {session.week}
+                </span>
+              </div>
+              <div
+                data-session
+                className="mt-3 rounded-[24px] bg-mist p-6 lg:mt-6 lg:p-7"
+              >
+                <p className="text-sm text-navy-2">
+                  Session {index + 1} · 3 hours
+                </p>
+                <p className="mt-6 text-[30px] leading-[1.05] font-medium tracking-[-0.03em] lg:text-[2.5vw]">
+                  {session.name}
+                </p>
+              </div>
+              <p
+                data-field
+                className="mt-3 flex w-fit items-center gap-2 rounded-full border border-dashed border-navy/35 px-4 py-2 text-sm"
+              >
+                <span className="size-1.5 rounded-full bg-ember" />
+                {index < 2
+                  ? "Field assignment on their own shift"
+                  : "Leaves with a 30-Day Action Plan"}
+              </p>
+            </li>
+          ))}
+          <li className="relative pl-14 lg:pl-0">
+            <div className="flex items-center gap-3 lg:h-14">
+              <span className="absolute left-0 flex size-10 items-center justify-center rounded-full bg-ember text-navy lg:static lg:size-14">
+                <Arrow className="rotate-45" />
+              </span>
+              <span className="rounded-full bg-white px-1 text-sm font-medium text-navy-2 lg:px-3">
+                After the sessions
+              </span>
+            </div>
+            <div className="mt-3 space-y-3 lg:mt-6">
+              {["Day 30", "Day 60"].map((day) => (
+                <div
+                  key={day}
+                  data-follow
+                  className="flex items-baseline justify-between rounded-[24px] bg-navy px-6 py-5 text-white lg:px-7"
+                >
+                  <p className="text-[30px] leading-none font-medium tracking-[-0.03em] lg:text-[2.5vw]">
+                    {day}
+                  </p>
+                  <p className="text-sm text-white/70">Follow-up</p>
+                </div>
+              ))}
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* NCO tools: four pocket cards that land from a loose pile into a row.        */
+/* -------------------------------------------------------------------------- */
+
+const pile = [
+  { rotation: -13, xPercent: 110, y: 70 },
+  { rotation: 9, xPercent: 38, y: -30 },
+  { rotation: -6, xPercent: -38, y: 90 },
+  { rotation: 14, xPercent: -110, y: 20 },
+];
+
+export function Tools() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      const cards = gsap.utils.toArray<HTMLElement>("[data-pocket]");
+
+      mm.add(MQ.motion, () => {
+        gsap.from("[data-tools-head] > *", {
+          y: 40,
+          autoAlpha: 0,
+          duration: 1,
+          ease: "power2.out",
+          stagger: 0.25,
+          scrollTrigger: { trigger: "[data-tools-head]", start: "top 92%", end: "top 45%", scrub: 0.6 },
+        });
+        gsap.fromTo(
+          "[data-banner-img]",
+          { yPercent: -8, scale: 1.16 },
+          {
+            yPercent: 8,
+            scale: 1.16,
+            ease: "none",
+            scrollTrigger: { trigger: "[data-banner]", start: "top bottom", end: "bottom top", scrub: true },
+          },
+        );
+      });
+
+      mm.add(MQ.desktopMotion, () => {
+        cards.forEach((card, index) => {
+          gsap.from(card, {
+            ...pile[index % pile.length],
+            ease: "power2.out",
+            scrollTrigger: { trigger: "[data-pockets]", start: "top 95%", end: "top 40%", scrub: 0.8 },
+          });
+        });
+      });
+
+      mm.add(MQ.mobileMotion, () => {
+        cards.forEach((card, index) => {
+          gsap.from(card, {
+            rotation: pile[index % pile.length].rotation / 2,
+            y: 40,
+            autoAlpha: 0,
+            duration: 1,
+            ease: "power2.out",
+            scrollTrigger: { trigger: card, start: "top 96%", end: "top 62%", scrub: 0.6 },
+          });
+        });
+      });
+    },
+    { scope: root },
+  );
+
+  return (
+    <section
+      ref={root}
+      className={`overflow-hidden bg-navy py-24 text-white lg:py-36 ${pad}`}
+    >
+      <div data-tools-head className="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <h2 className={`${h2} lg:col-span-7`}>
+          Built on how
+          <br />
+          <span className="h2-serif text-[1.08em] text-ember">Navy NCOs</span>{" "}
+          lead
+        </h2>
+        <div className="lg:col-span-5">
+          <p className="max-w-[32rem] text-lg leading-7 text-white/75">
+            Managing Principal Steven Wieske has more than 20 years of
+            executive and operations leadership experience, with roles
+            including Plant Manager and Director of Operations. His U.S. Navy
+            service shaped the discipline, accountability and people
+            development the programs teach.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <Image
+              src="/images/portrait.jpg"
+              alt=""
+              width={402}
+              height={540}
+              sizes="64px"
+              className="size-16 rounded-full object-cover object-top"
+            />
+            <div>
+              <p className="text-base leading-6 font-semibold">Steven Wieske</p>
+              <p className="text-sm leading-5 text-white/60">
+                Managing Principal
+              </p>
+            </div>
+            <Link
+              href="/about"
+              className="group flex h-11 items-center gap-2 rounded-full border border-white/35 px-5 text-[15px] font-semibold transition-colors duration-200 hover:bg-white hover:text-navy sm:ml-auto"
+            >
+              About the firm
+              <Arrow className="transition-transform duration-300 ease-out group-hover:rotate-45" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div
+        data-banner
+        className="relative mt-14 aspect-[3/1] overflow-hidden rounded-[32px] lg:mt-20 lg:aspect-[3.6/1]"
+      >
+        <Image
+          data-banner-img
+          src="/images/navy-to-business.png"
+          alt="A U.S. Navy sailor and a business leader standing back to back, a ship on one side and an office on the other"
+          fill
+          sizes="100vw"
+          className="object-cover"
+        />
+      </div>
+
+      <p className="mt-14 text-lg font-medium lg:mt-20">
+        Four NCO tools, adapted for the plant floor
+      </p>
+      <ol data-pockets className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {ncoTools.map((tool, index) => (
+          <li key={tool.name} data-pocket>
+            <div className="flex h-full min-h-64 flex-col rounded-[20px] bg-paper p-6 text-navy transition-transform duration-300 ease-out hover:-translate-y-2 hover:-rotate-2">
+              <div className="flex items-center justify-between">
+                <p className="font-mono text-xs text-navy-2">
+                  Pocket tool 0{index + 1}
+                </p>
+                <span className="size-3 rounded-full bg-navy" aria-hidden="true" />
+              </div>
+              <p className="mt-auto pt-10 text-[28px] leading-[1.05] font-medium tracking-[-0.03em]">
+                {tool.name}
+              </p>
+              <p className="mt-3 border-t border-navy/15 pt-3 text-[15px] leading-6 text-navy-2">
+                {tool.does}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Closing: an ember circle rises from the floor and fills the screen.         */
+/* -------------------------------------------------------------------------- */
+
+export function Closing() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const section = root.current;
+      if (!section) return;
+      const mm = gsap.matchMedia();
+      mm.add(MQ.motion, () => {
+        gsap.fromTo(
+          "[data-fill]",
+          { clipPath: "circle(0% at 50% 100%)" },
+          {
+            clipPath: "circle(150% at 50% 100%)",
+            ease: "none",
+            scrollTrigger: { trigger: section, start: "top 90%", end: "top 10%", scrub: 0.6 },
+          },
+        );
+        gsap.from("[data-close] > *", {
+          y: 50,
+          autoAlpha: 0,
+          duration: 1,
+          ease: "power2.out",
+          stagger: 0.25,
+          scrollTrigger: { trigger: section, start: "top 55%", end: "top 5%", scrub: 0.6 },
+        });
+      });
+    },
+    { scope: root },
+  );
+
+  return (
+    <section
+      ref={root}
+      className={`relative isolate flex min-h-svh flex-col justify-center overflow-hidden bg-paper py-24 text-navy ${pad}`}
+    >
+      <div data-fill aria-hidden="true" className="absolute inset-0 -z-10 bg-ember" />
+      <div
+        data-close
+        className="mx-auto flex w-full max-w-[1100px] flex-col items-center text-center"
+      >
+        <p className="text-lg font-medium">Ready when your team is</p>
+        <h2 className="mt-6 text-[44px] leading-[1] font-medium tracking-[-0.04em] sm:text-[72px] lg:text-[7vw]">
+          Bring frontline leadership to{" "}
+          <span className="h2-serif text-[1.08em]">your team</span>
+        </h2>
+        <Link
+          href="/contact"
+          className="group mt-10 flex h-16 items-center gap-3 rounded-full bg-navy px-9 text-xl font-semibold text-white transition-colors duration-200 hover:bg-white hover:text-navy"
+        >
+          Talk to us
+          <Arrow className="transition-transform duration-300 ease-out group-hover:rotate-45" />
+        </Link>
+        <p className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 text-lg">
+          <a
+            href={contact.phoneHref}
+            className="tabular-nums underline-offset-4 hover:underline"
+          >
+            {contact.phone}
+          </a>
+          <a
+            href={`mailto:${contact.email}`}
+            className="break-all underline-offset-4 hover:underline"
+          >
+            {contact.email}
+          </a>
+        </p>
+      </div>
+    </section>
+  );
+}

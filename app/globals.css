@@ -1,26 +1,117 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+  One warm neutral ramp in two halves (paper for light sections, coal for the
+  dark panels) and one accent. Ember is the only colour on the page.
+  The home-2 page uses navy (from the logo) and mist instead of the ramp.
+*/
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #f7f4ee;
+  --color-card: #fdfbf7;
+  --color-raised: #efe9df;
+  --color-ink: #1f1b16;
+  --color-ink-2: #5e554a;
+  --color-ink-3: #7b7266;
+
+  --color-coal: #161513;
+  --color-coal-card: #1c1a18;
+  --color-coal-raised: #262421;
+  --color-bone: #efe9de;
+  --color-bone-2: #aaa398;
+  --color-bone-3: #8a847a;
+
+  --color-ember: #f0782a;
+  --color-ember-deep: #a84a0c;
+
+  --color-navy: #12213a;
+  --color-navy-2: #536079;
+  --color-mist: #f3f2ee;
+  --color-abyss: #0a1322;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+}
+
+/* The mobile menu is a plain <details>, so it needs no script. */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ---- home-2 ----------------------------------------------------------- */
+
+/* The one accent voice: an italic serif word inside the grotesque headlines. */
+.h2-serif {
+  font-family: var(--font-h2-serif), ui-serif, Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Lenis drives scrolling on this page, so native smooth scroll must stay off. */
+html.lenis {
+  scroll-behavior: auto !important;
+}
+html.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* The hero wordmark: the site grotesque at its condensed width. */
+.h2-display {
+  font-family: var(--font-h2), var(--font-archivo), ui-sans-serif, sans-serif;
+  font-stretch: 62%;
+  font-weight: 700;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+@keyframes h2-scroll-hint {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.h2-scroll-hint {
+  animation: h2-scroll-hint 2.2s var(--ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .h2-scroll-hint {
+    animation: none;
+  }
 }

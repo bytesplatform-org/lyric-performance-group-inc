@@ -1,0 +1,152 @@
+import type { Metadata } from "next";
+import { Archivo, Instrument_Serif } from "next/font/google";
+import Link from "next/link";
+import { footerColumns, legalLinks, posts } from "../content";
+import { Hero, Statement } from "./_components/hero";
+import { Loader } from "./_components/loader";
+import { Nav } from "./_components/nav";
+import { FadeUp, SplitReveal } from "./_components/reveal";
+import { Closing, HowItRuns, Programs, Tools } from "./_components/sections";
+import { SmoothScroll } from "./_components/smooth-scroll";
+
+// The site grotesque carries everything; this italic serif is the accent voice.
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  variable: "--font-h2-serif",
+});
+
+// The hero wordmark uses the same grotesque at its condensed width.
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-h2",
+});
+
+export const metadata: Metadata = {
+  title: "Lyric Performance Group | Frontline 360 (design 2)",
+};
+
+function Posts() {
+  return (
+    <section className="bg-paper px-5 py-24 text-navy sm:px-10 lg:py-36">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <SplitReveal
+          as="h2"
+          className="text-[40px] leading-[1.02] font-medium tracking-[-0.04em] sm:text-[60px] lg:text-[5vw]"
+        >
+          From the <span className="h2-serif text-[1.08em] text-[#d9590f]">blog</span>
+        </SplitReveal>
+        <Link
+          href="/blog"
+          className="flex h-11 items-center rounded-full border border-navy/25 px-5 text-[15px] font-semibold transition-colors duration-200 hover:bg-navy hover:text-white"
+        >
+          All posts
+        </Link>
+      </div>
+      <FadeUp as="ul" className="mt-12 border-t border-navy/15 lg:mt-16">
+        {posts.map((post, index) => (
+          <li
+            key={post.href}
+            data-stagger
+            className="group relative grid grid-cols-[48px_1fr_40px] items-center gap-x-4 border-b border-navy/15 py-7 sm:grid-cols-[96px_1fr_48px] lg:py-9"
+          >
+            <span className="h2-serif text-2xl text-navy-2">({index + 1})</span>
+            <h3 className="max-w-[52rem] text-[22px] leading-8 font-medium tracking-[-0.02em] transition-transform duration-500 ease-out group-hover:translate-x-3 sm:text-[30px] sm:leading-10">
+              <Link href={post.href} className="after:absolute after:inset-0">
+                {post.title}
+              </Link>
+            </h3>
+            <span className="flex size-10 items-center justify-center rounded-full border border-navy/20 transition-colors duration-200 group-hover:border-ember group-hover:bg-ember sm:size-12">
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="transition-transform duration-300 ease-out group-hover:rotate-45"
+              >
+                <path d="M4.5 11.5l7-7M5.5 4.5h6v6" />
+              </svg>
+            </span>
+          </li>
+        ))}
+      </FadeUp>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="bg-navy px-5 pb-8 text-white sm:px-10">
+      <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
+        <p className="text-[22px] leading-7 font-medium tracking-[-0.02em] lg:col-span-6">
+          Lyric Performance Group
+          <span className="h2-serif mt-1 block text-white/60">
+            Leadership at the point of execution™
+          </span>
+        </p>
+        {footerColumns.map((column) => (
+          <div key={column.title} className="lg:col-span-3">
+            <p className="text-sm text-white/55">{column.title}</p>
+            <ul className="mt-5 space-y-3">
+              {column.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-[15px] leading-5 transition-colors duration-200 hover:text-ember"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-4 border-t border-white/15 pt-6 text-sm leading-5 text-white/55 sm:flex-row sm:items-center sm:justify-between">
+        <p>© 2026 Lyric Performance Group, Inc.</p>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          {legalLinks.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className="transition-colors duration-200 hover:text-white"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </footer>
+  );
+}
+
+export default function HomeTwo() {
+  return (
+    <div className={`${serif.variable} ${archivo.variable} overflow-x-clip bg-paper`}>
+      <noscript>
+        <style>{`.h2-loader{display:none}`}</style>
+      </noscript>
+      <SmoothScroll />
+      <Loader />
+      <Nav />
+      <main>
+        <Hero />
+        <Statement />
+        <Programs />
+        <HowItRuns />
+        <Tools />
+        <Posts />
+        <Closing />
+      </main>
+      <Footer />
+    </div>
+  );
+}
