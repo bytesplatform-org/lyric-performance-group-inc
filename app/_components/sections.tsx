@@ -19,8 +19,8 @@ const h2 =
 const deck = [
   {
     ...leader,
-    photo: "leader.jpg",
-    position: "object-center",
+    photo: "leader-coach.jpg",
+    position: "object-[70%_center]",
     tone: "bg-navy text-white",
     soft: "text-white/70",
     line: "border-white/20",
@@ -28,8 +28,8 @@ const deck = [
   },
   {
     ...programs[0],
-    photo: "manager.jpg",
-    position: "object-center",
+    photo: "manager-walk.jpg",
+    position: "object-[35%_center]",
     tone: "bg-[#e7e0d3] text-navy",
     soft: "text-navy-2",
     line: "border-navy/20",
@@ -37,8 +37,8 @@ const deck = [
   },
   {
     ...programs[1],
-    photo: "safety.jpg",
-    position: "object-[center_30%]",
+    photo: "safety-briefing.jpg",
+    position: "object-[65%_center]",
     tone: "bg-ember text-navy",
     soft: "text-navy/80",
     line: "border-navy/25",
@@ -46,8 +46,8 @@ const deck = [
   },
   {
     ...programs[2],
-    photo: "performance.jpg",
-    position: "object-[62%_center]",
+    photo: "performance-floor.jpg",
+    position: "object-[80%_center]",
     tone: "bg-abyss text-white",
     soft: "text-white/70",
     line: "border-white/20",
@@ -505,16 +505,43 @@ export function Tools() {
 
       <div
         data-banner
-        className="relative mt-14 aspect-[3/1] overflow-hidden rounded-[32px] lg:mt-20 lg:aspect-[3.6/1]"
+        className="mt-14 grid gap-4 sm:grid-cols-2 lg:mt-20 lg:gap-5"
       >
-        <Image
-          data-banner-img
-          src="/images/navy-to-business.png"
-          alt="A U.S. Navy sailor and a business leader standing back to back, a ship on one side and an office on the other"
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
+        {[
+          {
+            src: "/images/navy-chief.jpg",
+            alt: "A U.S. Navy senior chief in dress whites standing at parade rest beside his ship",
+            label: "Learned in the Navy",
+            position: "object-[22%_center]",
+          },
+          {
+            src: "/images/plant-leaders.jpg",
+            alt: "Two men in hard hats and high-visibility vests going over a tablet together in a plant",
+            label: "Used on the plant floor",
+            position: "object-center",
+          },
+        ].map((panel) => (
+          <figure
+            key={panel.src}
+            className="relative aspect-[4/3] overflow-hidden rounded-[32px] lg:aspect-[8/7]"
+          >
+            <Image
+              data-banner-img
+              src={panel.src}
+              alt={panel.alt}
+              fill
+              sizes="(min-width: 640px) 50vw, 100vw"
+              className={`object-cover ${panel.position}`}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-abyss/90 to-transparent"
+            />
+            <figcaption className="absolute bottom-6 left-7 text-[22px] leading-7 font-medium tracking-[-0.02em] lg:bottom-8 lg:left-9 lg:text-[28px]">
+              {panel.label}
+            </figcaption>
+          </figure>
+        ))}
       </div>
 
       <p className="mt-14 text-lg font-medium lg:mt-20">
