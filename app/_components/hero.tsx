@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { facts, leader } from "../content";
@@ -8,8 +8,96 @@ import { Cta } from "./cta";
 import { gsap, SplitText, useGSAP, MQ } from "./gsap";
 import { onIntro } from "./intro";
 
+// Stock clips from Mixkit, played one after another behind the wordmark.
+const clips = ["walkthrough", "inspector", "floor", "corridor"];
+const HOLD = 7000;
+const FADE = 1400;
+
 /**
- * Hero: the Frontline 360 wordmark across a black-and-white crew photo, with
+ * Four clips crossfading over the hero photo. Only the clip on screen and the
+ * one after it are ever downloaded, playback stops while the hero is out of
+ * view, and with reduced motion nothing loads and the photo stays.
+ */
+function HeroVideos() {
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || !window.matchMedia(MQ.motion).matches) return;
+    const videos = Array.from(el.querySelectorAll("video"));
+    const source = (i: number) => `/videos/hero-${clips[i]}.mp4`;
+    let current = -1;
+    let visible = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const pauses = new Set<ReturnType<typeof setTimeout>>();
+
+    const show = (i: number) => {
+      const video = videos[i];
+      if (!video.getAttribute("src")) video.src = source(i);
+      if (i !== current) video.currentTime = 0;
+      video
+        .play()
+        .then(() => {
+          if (!visible) return video.pause();
+          const previous = current;
+          current = i;
+          videos.forEach((other, n) => {
+            other.style.opacity = n === i ? "1" : "0";
+          });
+          if (previous >= 0 && previous !== i) {
+            const id = setTimeout(() => {
+              pauses.delete(id);
+              if (current !== previous) videos[previous].pause();
+            }, FADE);
+            pauses.add(id);
+          }
+          // Fetch the next clip while this one plays.
+          const next = (i + 1) % videos.length;
+          if (!videos[next].getAttribute("src")) {
+            videos[next].preload = "auto";
+            videos[next].src = source(next);
+          }
+          clearTimeout(timer);
+          timer = setTimeout(() => show(next), HOLD);
+        })
+        .catch(() => {});
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      clearTimeout(timer);
+      if (visible) show(Math.max(current, 0));
+      else videos.forEach((video) => video.pause());
+    });
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      pauses.forEach(clearTimeout);
+      videos.forEach((video) => video.pause());
+    };
+  }, []);
+
+  return (
+    <div ref={wrap} aria-hidden="true" className="absolute inset-0">
+      {clips.map((clip) => (
+        <video
+          key={clip}
+          muted
+          loop
+          playsInline
+          preload="none"
+          tabIndex={-1}
+          className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-[1400ms] ease-in-out"
+        />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Hero: the Frontline 360 wordmark across black-and-white plant footage, with
  * the tagline in the page's italic serif and the three pillars of Frontline
  * Leader in a row beneath. On the way out the photo pushes in and the
  * wordmark lifts away.
@@ -101,15 +189,17 @@ export function Hero() {
       className="relative isolate flex h-svh min-h-[640px] flex-col overflow-hidden bg-abyss text-white"
     >
       <div data-photo-wrap className="absolute inset-0 -z-20">
-        <Image
-          data-photo
-          src="/images/hero.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover opacity-60 grayscale"
-        />
+        <div data-photo className="absolute inset-0 opacity-60 grayscale">
+          <Image
+            src="/images/hero.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+          <HeroVideos />
+        </div>
       </div>
       <div
         aria-hidden="true"
