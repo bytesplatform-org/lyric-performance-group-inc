@@ -31,7 +31,8 @@ function Posts() {
           as="h2"
           className="text-[40px] leading-[1.02] font-medium tracking-[-0.04em] sm:text-[60px] lg:text-[5vw]"
         >
-          From the <span className="h2-serif text-[1.08em] text-[#d9590f]">blog</span>
+          From the{" "}
+          <span className="h2-serif text-[1.08em] text-[#d9590f]">blog</span>
         </SplitReveal>
         <Link
           href="/blog"
@@ -125,7 +126,17 @@ function Footer() {
 
 export default function HomeTwo() {
   return (
-    <div className={`${serif.variable} ${archivo.variable} overflow-x-clip bg-paper`}>
+    <div
+      className={`${serif.variable} ${archivo.variable} overflow-x-clip bg-paper`}
+    >
+      {/* Runs before the page paints, so a reload never restores an old scroll
+          position or jumps to a leftover #section. */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html:
+            'history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);window.scrollTo(0,0);',
+        }}
+      />
       <noscript>
         <style>{`.h2-loader{display:none}`}</style>
       </noscript>

@@ -26,9 +26,14 @@ export function SmoothScroll() {
       ScrollTrigger.refresh();
     };
 
-    // Pinned sections measure from the top, so always start there.
+    // A reload always starts at the top: no restored position, no leftover
+    // #section in the address, and nothing remembered by ScrollTrigger.
     history.scrollRestoration = "manual";
-    if (!window.location.hash) window.scrollTo(0, 0);
+    ScrollTrigger.clearScrollMemory("manual");
+    if (window.location.hash) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    window.scrollTo(0, 0);
 
     let lenis: Lenis | null = null;
     let tick: ((time: number) => void) | null = null;
